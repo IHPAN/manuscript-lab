@@ -4,7 +4,7 @@
 <div class="actions" style="justify-content: space-between; margin-bottom: 1rem; row-gap: .75rem;">
     <div>
         <h1 style="margin-bottom: .35rem;">Raport zbiorczy HTR</h1>
-        <div class="muted">CER i WER są liczone ponownie dla całego zbioru zapisanych porównań w danej grupie, a nie jako średnia wyników ze skanów.</div>
+        <div class="muted">CER i WER są liczone ponownie dla całego zbioru zapisanych porównań w danej grupie, a nie jako średnia wyników ze skanów. Grupy wyznaczają typy i źródła obu tekstów oraz profil normalizacji. Uwagi wariantów są widoczne w składzie grupy.</div>
     </div>
     <div class="actions">
         <a class="btn" href="{{ url_for('htr.export_corpus_report', file_format='csv') }}">Eksport CSV</a>
@@ -13,11 +13,11 @@
 </div>
 
 <div class="card" style="margin-bottom: 1rem;">
-    <h2>Lista modeli</h2>
+    <h2>Lista porównań zbiorczych</h2>
     <table>
         <thead>
             <tr>
-                <th>Model</th>
+                <th>Porównywane teksty</th>
                 <th>Normalizacja</th>
                 <th>Porównania</th>
                 <th>Skany</th>
@@ -29,7 +29,10 @@
         <tbody>
             {% for group in groups %}
             <tr>
-                <td>{{ group.candidate_label }}</td>
+                <td>
+                    <div>Wzorzec ({{ group.reference_text_type }}): {{ group.reference_label }}</div>
+                    <div>Porównywany ({{ group.candidate_text_type }}): {{ group.candidate_label }}</div>
+                </td>
                 <td>{{ group.normalization_profile or '-' }}</td>
                 <td>{{ group.comparison_count }}</td>
                 <td>{{ group.scan_count }}</td>
@@ -49,7 +52,8 @@
 {% if selected_group %}
 <div class="card" style="margin-top: 1rem;">
     <h2>Lista porównywanych skanów</h2>
-    <p><strong>Model:</strong> {{ selected_group.candidate_label }}</p>
+    <p><strong>Wzorzec ({{ selected_group.reference_text_type }}):</strong> {{ selected_group.reference_label }}<br>
+       <strong>Porównywany ({{ selected_group.candidate_text_type }}):</strong> {{ selected_group.candidate_label }}</p>
     <p class="muted">Profil normalizacji: {{ selected_group.normalization_profile or '-' }}</p>
     <table>
         <thead>
@@ -65,7 +69,11 @@
             {% for comparison in selected_group.comparisons %}
             <tr>
                 <td>{{ comparison.id }}</td>
-                <td><a href="{{ url_for('scans.scan_detail', scan_id=comparison.scan.id) }}">#{{ comparison.scan.id }} — {{ comparison.scan.title }}</a></td>
+                <td>
+                    <a href="{{ url_for('scans.scan_detail', scan_id=comparison.scan.id) }}">#{{ comparison.scan.id }} — {{ comparison.scan.title }}</a>
+                    <div class="muted">Wzorzec: {{ comparison.reference_text.comparison_display }}</div>
+                    <div class="muted">Porównywany: {{ comparison.candidate_text.comparison_display }}</div>
+                </td>
                 <td>{{ '%.2f'|format((comparison.cer or 0) * 100) }}%</td>
                 <td>{{ '%.2f'|format((comparison.wer or 0) * 100) }}%</td>
                 <td><a class="btn" href="{{ url_for('htr.view_comparison', comparison_id=comparison.id, next=request.full_path) }}">Szczegóły</a></td>

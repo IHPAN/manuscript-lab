@@ -19,7 +19,17 @@ from .forms import GROUND_TRUTH_TEXT_TYPES, HTRCompareForm, ScanTextForm, ScanTe
 
 htr_bp = Blueprint("htr", __name__, template_folder="templates")
 
-HTR_CORPUS_EXPORT_HEADERS = ["Model", "Normalizacja", "Liczba Skanow", "CER", "WER"]
+HTR_CORPUS_EXPORT_HEADERS = [
+    "Typ wzorca",
+    "Wzorzec",
+    "Typ porównywanego",
+    "Porównywany",
+    "Normalizacja",
+    "Liczba porównań",
+    "Liczba skanów",
+    "CER",
+    "WER",
+]
 
 
 def _configure_model_choices(form: ScanTextForm, current_value: str | None = None) -> None:
@@ -30,10 +40,6 @@ def _configure_model_choices(form: ScanTextForm, current_value: str | None = Non
 
 def _is_ground_truth_type(text_type: str | None) -> bool:
     return (text_type or "").strip() in GROUND_TRUTH_TEXT_TYPES
-
-
-def _text_label(text: ScanText) -> str:
-    return text.comparison_display
 
 
 def _normalize_alignment_check_text(value: str) -> str:
@@ -69,7 +75,6 @@ def _build_corpus_report_groups() -> list[dict]:
 
     groups = []
     for key, comparison_group in grouped_comparisons.items():
-        first_comparison = comparison_group[0]
         profile = key[4] or "lowercase"
         references = [comparison.reference_text.content for comparison in comparison_group]
         candidates = [comparison.candidate_text.content for comparison in comparison_group]
@@ -82,8 +87,8 @@ def _build_corpus_report_groups() -> list[dict]:
                 "candidate_text_type": key[2],
                 "candidate_source_model": key[3],
                 "normalization_profile": key[4],
-                "reference_label": _text_label(first_comparison.reference_text),
-                "candidate_label": _text_label(first_comparison.candidate_text),
+                "reference_label": key[1] or key[0],
+                "candidate_label": key[3] or key[2],
                 "comparison_count": len(comparison_group),
                 "scan_count": len({comparison.scan_id for comparison in comparison_group}),
                 "cer": corpus_metrics["cer"],
@@ -108,8 +113,12 @@ def _iter_corpus_export_rows(groups: list[dict]) -> list[list]:
     for group in groups:
         rows.append(
             [
+                group["reference_text_type"],
+                group["reference_label"],
+                group["candidate_text_type"],
                 group["candidate_label"],
                 group["normalization_profile"] or "-",
+                group["comparison_count"],
                 group["scan_count"],
                 round((group["cer"] or 0) * 100, 2),
                 round((group["wer"] or 0) * 100, 2),
