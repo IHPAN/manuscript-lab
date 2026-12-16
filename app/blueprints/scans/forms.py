@@ -2,8 +2,10 @@ from flask_wtf import FlaskForm
 from pathlib import Path
 
 from flask_wtf.file import FileAllowed, FileField, MultipleFileField
-from wtforms import BooleanField, HiddenField, IntegerField, StringField, SubmitField, TextAreaField
+from wtforms import BooleanField, HiddenField, IntegerField, SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Optional, ValidationError
+
+from ..htr.forms import NORMALIZATION_PROFILES
 
 ALLOWED_SCAN_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "tif", "tiff"]
 MAX_BULK_IMPORT_FILES = 20
@@ -62,3 +64,13 @@ class BulkScanImportForm(FlaskForm):
 class ScanExportForm(FlaskForm):
     include_images = BooleanField("Dołącz pliki skanów")
     submit = SubmitField("Przygotuj paczkę ZIP")
+
+
+class CompleteHTRComparisonsForm(FlaskForm):
+    normalization_profile = SelectField(
+        "Profil normalizacji",
+        validators=[DataRequired()],
+        choices=NORMALIZATION_PROFILES,
+        default="lowercase",
+    )
+    submit = SubmitField("Uzupełnij porównania HTR")

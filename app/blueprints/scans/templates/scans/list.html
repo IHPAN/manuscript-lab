@@ -15,6 +15,9 @@
     .scan-list-table td:nth-child(4),
     .scan-list-table td:nth-child(5) { overflow-wrap: anywhere; }
     .scan-list-table .table-actions .btn { box-sizing: border-box; }
+    .htr-comparison-dialog { width: min(28rem, calc(100vw - 2rem)); box-sizing: border-box; border: 1px solid #d1d5db; border-radius: 8px; padding: 1.5rem; box-shadow: 0 20px 50px rgba(15, 23, 42, .2); }
+    .htr-comparison-dialog::backdrop { background: rgba(15, 23, 42, .5); }
+    .htr-comparison-dialog h2 { margin-top: 0; }
     @media (max-width: 720px) {
         .filter-toolbar { align-items: stretch; }
         .filter-toolbar-main { min-width: 100%; }
@@ -26,12 +29,25 @@
 <div class="actions" style="justify-content: space-between; margin-bottom: 1rem;">
     <h1>Skany</h1>
     <div class="actions">
+        <button type="button" class="btn" id="open-htr-comparisons-dialog">Uzupełnij porównania HTR</button>
         <a class="btn" href="{{ url_for('scans.export_training_sample') }}">Eksport próbki uczącej</a>
         <a class="btn" href="{{ url_for('scans.export_test_material') }}">Eksport materiału testowego</a>
         <a class="btn" href="{{ url_for('scans.bulk_import_scans') }}">Import wielu skanów</a>
         <a class="btn btn-primary" href="{{ url_for('scans.new_scan') }}">Dodaj skan</a>
     </div>
 </div>
+<dialog class="htr-comparison-dialog" id="htr-comparisons-dialog" aria-labelledby="htr-comparisons-dialog-title">
+    <h2 id="htr-comparisons-dialog-title">Uzupełnij porównania HTR</h2>
+    <p class="muted">Wybrany profil zostanie użyty dla nowych porównań. Istniejące pary zostaną pominięte.</p>
+    <form method="post" action="{{ url_for('scans.complete_htr_comparisons') }}">
+        {{ complete_comparisons_form.hidden_tag() }}
+        <div>{{ complete_comparisons_form.normalization_profile.label }} {{ complete_comparisons_form.normalization_profile() }}</div>
+        <div class="actions">
+            {{ complete_comparisons_form.submit(class_="btn btn-primary") }}
+            <button type="button" class="btn" id="cancel-htr-comparisons">Anuluj</button>
+        </div>
+    </form>
+</dialog>
 <form method="get" class="card" style="margin-bottom: 1rem;">
     <div class="filter-toolbar">
         <div class="filter-toolbar-main">
@@ -118,4 +134,13 @@
         </tbody>
     </table>
 </div>
+<script>
+(() => {
+    const dialog = document.getElementById("htr-comparisons-dialog");
+    const openButton = document.getElementById("open-htr-comparisons-dialog");
+    const cancelButton = document.getElementById("cancel-htr-comparisons");
+    openButton.addEventListener("click", () => dialog.showModal());
+    cancelButton.addEventListener("click", () => dialog.close());
+})();
+</script>
 {% endblock %}

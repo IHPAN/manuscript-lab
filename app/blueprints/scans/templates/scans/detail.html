@@ -22,6 +22,7 @@
     .scan-viewer-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
     .scan-viewer-canvas img { display: block; max-width: none; border: 0; border-radius: 0; box-shadow: 0 18px 50px rgba(15, 23, 42, .18); }
     .scan-viewer-footer { display: flex; justify-content: space-between; gap: .75rem; align-items: center; flex-wrap: wrap; padding: 1rem 1.2rem; border-top: 1px solid #e5e7eb; }
+    .htr-comparison-note { margin-top: .25rem; overflow-wrap: anywhere; }
     @media (max-width: 720px) {
         .scan-viewer-shell { min-height: 82vh; }
         .scan-viewer-stage { min-height: 58vh; }
@@ -152,8 +153,18 @@
             {% for cmp in comparisons %}
             <tr>
                 <td>{{ cmp.id }}</td>
-                <td>{{ cmp.reference_text.comparison_display }}</td>
-                <td>{{ cmp.candidate_text.comparison_display }}</td>
+                <td>
+                    <div>{{ cmp.reference_text.source_display or cmp.reference_text.text_type }}</div>
+                    {% if cmp.reference_text.label and cmp.reference_text.label.strip() %}
+                    <div class="muted small htr-comparison-note">Uwagi: {{ cmp.reference_text.label.strip() }}</div>
+                    {% endif %}
+                </td>
+                <td>
+                    <div>{{ cmp.candidate_text.source_display or cmp.candidate_text.text_type }}</div>
+                    {% if cmp.candidate_text.label and cmp.candidate_text.label.strip() %}
+                    <div class="muted small htr-comparison-note">Uwagi: {{ cmp.candidate_text.label.strip() }}</div>
+                    {% endif %}
+                </td>
                 <td>{{ cmp.normalization_profile or '-' }}</td>
                 <td>{{ '%.2f'|format((cmp.cer or 0) * 100) }}%</td>
                 <td>{{ '%.2f'|format((cmp.wer or 0) * 100) }}%</td>

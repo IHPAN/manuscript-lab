@@ -7,6 +7,7 @@ Prototyp aplikacji do pracy ze skanami manuskryptów (HTR) oraz tłumaczeniem do
 - upload obrazu skanu, także serii skanów
 - dodawanie tekstów typu `ground_truth` i `model_output`,
 - porównanie dwóch wariantów tekstu dla skanu + obliczanie CER i WER,
+- automatyczne uzupełnianie brakujących porównań między podstawowym `ground_truth` a wariantami `htr_model_output` (wybór profilu normalizacji, domyślnie `lowercase`),
 
 ### Moduł „Dokumenty”
 - dodawanie i edycja dokumentów,

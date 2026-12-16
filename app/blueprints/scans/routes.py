@@ -8,8 +8,9 @@ from ...models import HTRComparison, Scan, ScanText
 from ...services.concurrency import bind_version_token, ensure_version_token_matches
 from ..htr.forms import GROUND_TRUTH_TEXT_TYPES
 from ...services.file_storage import ensure_scan_thumbnail, save_scan_image, thumbnail_relative_path_for
+from ...services.htr_comparison_completion import fill_missing_htr_comparisons
 from ...services.scan_export import build_scan_export_archive
-from .forms import BulkScanImportForm, MAX_BULK_IMPORT_FILES, ScanExportForm, ScanForm
+from .forms import BulkScanImportForm, CompleteHTRComparisonsForm, MAX_BULK_IMPORT_FILES, ScanExportForm, ScanForm
 
 scans_bp = Blueprint("scans", __name__, template_folder="templates")
 
@@ -240,7 +241,24 @@ def list_scans():
         test_material_filter=test_material_filter,
         done_filter=done_filter,
         has_advanced_filters=bool(training_sample_filter or test_material_filter or done_filter),
+        complete_comparisons_form=CompleteHTRComparisonsForm(),
     )
+
+
+@scans_bp.route("/complete-htr-comparisons", methods=["POST"])
+def complete_htr_comparisons():
+    form = CompleteHTRComparisonsForm()
+    if not form.validate_on_submit():
+        flash("Nie udało się potwierdzić operacji uzupełniania porównań HTR.", "warning")
+        return redirect(url_for("scans.list_scans"))
+
+    created, scan_count = fill_missing_htr_comparisons(form.normalization_profile.data)
+    if created:
+        db.session.commit()
+        flash(f"Uzupełniono porównania HTR. Nowe porównania: {created}; skany: {scan_count}.", "success")
+    else:
+        flash("Brak nowych par do porównania HTR.", "warning")
+    return redirect(url_for("scans.list_scans"))
 
 
 @scans_bp.route("/export-training-sample", methods=["GET", "POST"])
